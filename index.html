@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BeaPro maqueta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for one person who sells from her car: warm, bold, fast to read
+   IDEA a shipped iPhone app: BeaPro, her pocket office that quotes by voice
+   PICTURE the app itself, full screen on a phone, in a phone frame on a laptop
+   COLOUR blue gradient leads, intense and soft violet support, yellow highlights, red only for alerts
+   TYPE Sora 800 for headings (bigger, distinct), Inter for everything else
+   LAYOUT one-screen app: header, scrolling view, bottom tab bar with a raised mic */
+:root{color-scheme:light;--bg:#fff;--surface:#f4f1ff;--ink:#14163a;--muted:#585c84;--line:#e3e0f4;--vsoft:#efe7ff;--vink:#5a17c9;--ysoft:#fff4c7;--yink:#6e5100;--rsoft:#ffe3e7;--rink:#b3172b;--bsoft:#e6edff;--bink:#1a3ad6;--blue:#2347f5;--violet:#7b2ff7;--yellow:#ffcf33;--red:#e5384b;--grad:linear-gradient(150deg,#1d36e8 0%,#3c7dff 55%,#7b2ff7 100%);--gradb:linear-gradient(135deg,#1d36e8,#3c7dff)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1230;--surface:#181d47;--ink:#eef0ff;--muted:#a8acd6;--line:#2b3166;--vsoft:#2c2266;--vink:#cdb6ff;--ysoft:#3b3212;--yink:#ffe08a;--rsoft:#47161f;--rink:#ffb3bd;--bsoft:#1b2a66;--bink:#a9bfff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1230;--surface:#181d47;--ink:#eef0ff;--muted:#a8acd6;--line:#2b3166;--vsoft:#2c2266;--vink:#cdb6ff;--ysoft:#3b3212;--yink:#ffe08a;--rsoft:#47161f;--rink:#ffb3bd;--bsoft:#1b2a66;--bink:#a9bfff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(135deg,#1d36e8,#7b2ff7);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow:hidden}
+h1,h2,h3,.sora{font-family:Sora,Inter,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{height:100%;display:grid;place-items:center;padding:16px}
+.app{width:min(400px,100%);height:min(860px,100%);background:var(--bg);border-radius:44px;border:10px solid #0b0d22;box-shadow:0 30px 80px rgba(10,10,60,.45);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.status{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 26px 6px;font:600 15px Inter,sans-serif}
+.status span{display:flex;gap:6px;align-items:center}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{background:none;border:0;color:var(--muted);font:600 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:0}
+.nav button.on{color:var(--violet)}
+.nav .micnav span{width:60px;height:60px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(60,40,200,.4);border:4px solid var(--bg)}
+@media(max-width:500px){.stage{padding:0}.app{width:100%;height:100%;border-radius:0;border:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px)}.status{display:none}}
+</style>
+<div class="stage">
+<div class="app" id="app">
+  <div class="status"><b>9:41</b><span><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg></span></div>
+  <main class="view" id="view"></main>
+  <nav class="nav" id="nav"></nav>
+  <div class="sheetbg" id="sheetbg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+</div>
+
+<style>
+.hero{background:var(--grad);color:#fff;padding:18px 20px 24px;border-radius:0 0 30px 30px}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.brand{font:800 20px Sora,sans-serif;letter-spacing:-.02em}
+.brand i{font-style:normal;color:var(--yellow)}
+.sample{font-size:13px;background:rgba(255,255,255,.16);padding:3px 10px;border-radius:99px}
+.hero h1{font:800 36px/1.05 Sora,sans-serif;letter-spacing:-.02em;margin:0}
+.date{margin:6px 0 18px;opacity:.85}
+.talk{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:14px;color:#fff}
+.talk b{display:block;font:700 17px Sora,sans-serif}
+.talk small{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.talkmic{flex:none;width:58px;height:58px;border-radius:50%;background:var(--yellow);color:#1b1a3a;display:grid;place-items:center;position:relative}
+.talkmic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--yellow);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.pad{padding:8px 18px 28px}
+.head{padding:18px 18px 6px}
+.head h1{font:800 32px/1.05 Sora,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.headrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);display:grid;place-items:center;flex:none}
+h2{font:700 19px/1.2 Sora,sans-serif;margin:24px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--bg);text-align:left;margin-bottom:8px}
+.row .main{flex:1}
+.row .main b{display:block;font-weight:600}
+.val{font:700 17px Sora,sans-serif;white-space:nowrap;text-align:right}
+.ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+.c-violet{background:var(--vsoft);color:var(--vink)}.c-yellow{background:var(--ysoft);color:var(--yink)}.c-red{background:var(--rsoft);color:var(--rink)}.c-blue{background:var(--bsoft);color:var(--bink)}.c-gray{background:var(--surface);color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font:600 13px Inter,sans-serif;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.quick button{border:0;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font:600 14px Inter,sans-serif;min-height:96px}
+.quick .q1{background:var(--gradb);color:#fff}.quick .q2{background:var(--vsoft);color:var(--vink)}.quick .q3{background:var(--ysoft);color:var(--yink)}
+.redtxt{color:var(--rink);font-weight:600}
+</style>
+
+<style>
+.field{margin-bottom:16px}
+.field>label,.lbl{display:block;font:600 14px Inter,sans-serif;color:var(--muted);margin-bottom:8px}
+.inp{width:100%;height:50px;border:1.5px solid var(--line);border-radius:16px;padding:0 14px;background:var(--bg);font-size:16px}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:14px;color:var(--muted)}
+.search .inp{padding-left:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font:600 15px Inter,sans-serif}
+.chip.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.stepper{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;gap:8px}
+.stepper button{height:50px;border-radius:16px;border:0;background:var(--surface);font:700 22px Sora,sans-serif}
+.stepper .inp{text-align:center;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input[type=range]{width:100%;accent-color:var(--violet);height:32px}
+.rangehead{display:flex;justify-content:space-between;align-items:baseline}
+.rangehead b{font:800 22px Sora,sans-serif;color:var(--vink)}
+.prov{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);margin-bottom:8px}
+.prov.on{border-color:var(--violet);background:var(--vsoft)}
+.prov .main{flex:1}
+.prov .main b{display:block;font-weight:600}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+.prov.on .radio{border:7px solid var(--violet)}
+.result{background:var(--grad);color:#fff;border-radius:26px;padding:20px;margin:8px 0 12px}
+.result .k{font-size:14px;opacity:.85}
+.result .big{font:800 44px/1 Sora,sans-serif;letter-spacing:-.02em;margin:4px 0 6px}
+.result .big small{font:600 16px Inter,sans-serif;opacity:.85}
+.tot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.3);font-variant-numeric:tabular-nums}
+.tot span:nth-child(even){text-align:right;font-weight:600;white-space:nowrap}
+.tot .t{font:800 20px Sora,sans-serif}
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:18px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.alert svg{flex:none;margin-top:2px}
+.alert .mini{margin-top:8px;min-height:40px;border:0;border-radius:12px;padding:0 14px;font:600 14px Inter,sans-serif;background:var(--bg);color:inherit}
+.a-red{background:var(--rsoft);color:var(--rink)}.a-yellow{background:var(--ysoft);color:var(--yink)}.a-blue{background:var(--bsoft);color:var(--bink)}
+.btn{height:54px;border-radius:18px;border:0;font:700 16px Sora,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 12px}
+.btn.primary{background:var(--gradb);color:#fff;box-shadow:0 8px 18px rgba(35,71,245,.3)}
+.btn.violet{background:var(--violet);color:#fff}
+.btn.ghost{background:var(--surface);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.btns{display:grid;gap:10px;margin-top:8px}
+</style>
+
+<style>
+.chat{padding:6px 18px 8px;min-height:200px}
+.msg{max-width:88%;padding:11px 15px;border-radius:20px;margin:8px 0;font-size:15.5px;line-height:1.45;width:fit-content}
+.msg.me{margin-left:auto;background:var(--gradb);color:#fff;border-bottom-right-radius:6px}
+.msg.bot{background:var(--surface);border-bottom-left-radius:6px}
+.msg.bot .who{display:block;font:700 13px Sora,sans-serif;color:var(--vink);margin-bottom:2px}
+.msgact{margin-top:10px;min-height:40px;border:0;border-radius:12px;padding:0 12px;background:var(--violet);color:#fff;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;gap:4px}
+.listen{display:inline-flex;align-items:center;gap:10px}
+.bars{display:inline-flex;gap:3px;align-items:center;height:20px}
+.bars i{width:4px;border-radius:2px;background:var(--violet);animation:bar .9s ease-in-out infinite}
+.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}.bars i:nth-child(4){animation-delay:.45s}
+@keyframes bar{0%,100%{height:5px}50%{height:20px}}
+.sugs{padding:0 18px}
+.sugrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.sugrow .chip{flex:none;scroll-snap-align:start;font-size:14px;max-width:270px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--vsoft);border-color:transparent;color:var(--vink)}
+.composer{position:sticky;bottom:0;background:var(--bg);padding:10px 18px 12px;display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
+.composer form{flex:1;display:flex;gap:8px}
+.composer .inp{flex:1}
+.send{width:50px;height:50px;border-radius:16px;border:0;background:var(--surface);display:grid;place-items:center;flex:none}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--yellow);color:#1b1a3a;display:grid;place-items:center;flex:none;box-shadow:0 8px 18px rgba(255,190,0,.4)}
+.mic.on{background:var(--red);color:#fff}
+.voz{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif;flex:none}
+.voz.on{background:var(--vsoft);border-color:transparent;color:var(--vink)}
+.ahead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.note{font-size:13px;color:var(--muted);padding:0 18px 14px;margin:0}
+</style>
+
+<style>
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--surface);border-radius:16px;padding:4px;gap:4px;margin:12px 0 14px}
+.seg button{border:0;background:none;min-height:42px;border-radius:12px;font:600 14px Inter,sans-serif;color:var(--muted)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgba(20,20,80,.1)}
+.occard{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:14px 16px;margin-bottom:10px}
+.octop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.octop b{font:800 19px Sora,sans-serif}
+.bar{height:8px;border-radius:99px;background:var(--surface);margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--gradb)}
+.octags{display:flex;flex-wrap:wrap;gap:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.tile{border-radius:18px;padding:12px 10px}
+.tile span{display:block;font-size:13px;font-weight:600}
+.tile b{display:block;font:800 18px/1.2 Sora,sans-serif;margin-top:4px;white-space:nowrap}
+.line{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .main{flex:1}
+.line .main b{display:block;font-weight:600}
+.tl{position:relative;padding-left:4px}
+.ev{display:flex;gap:12px;padding:8px 0}
+.ev .ico{width:38px;height:38px;border-radius:12px}
+.ev b{display:block;font-weight:600}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.acts .btn{height:auto;min-height:64px;flex-direction:column;gap:4px;font-size:13px;padding:8px 4px}
+.contact{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:14px 16px;margin-bottom:10px;display:block}
+.contact b{font:700 17px Sora,sans-serif;display:block;margin-bottom:6px}
+.contact .octags{margin-top:8px}
+.prodrow .val{font-size:16px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.sheetbg{position:absolute;inset:0;background:rgba(10,12,40,.5);display:flex;align-items:flex-end;z-index:20}
+.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sheet h2{margin-top:4px;font-size:24px;font-weight:800}
+.check{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;margin-bottom:8px;min-height:52px}
+.check input{width:22px;height:22px;accent-color:var(--violet);flex:none}
+.msgbox{white-space:pre-wrap;background:var(--surface);border-radius:16px;padding:14px;font:15px/1.5 Inter,sans-serif;margin:0 0 12px}
+.toast{position:absolute;left:18px;right:18px;bottom:96px;background:#14163a;color:#fff;border-radius:16px;padding:14px 16px;font-weight:600;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+</style>
+
+<style>
+.guiaentry{width:100%;display:flex;gap:14px;align-items:center;text-align:left;border:0;border-radius:22px;padding:14px 16px;background:var(--ysoft);color:var(--yink);margin-top:16px}
+.guiaentry b{display:block;font:700 17px Sora,sans-serif}
+.guiaentry .ico{background:var(--yellow);color:#1b1a3a}
+.ghead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 4px}
+.gcount{font:700 15px Sora,sans-serif;color:var(--vink)}
+.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start}
+.cards::-webkit-scrollbar{display:none}
+.gcard{flex:0 0 100%;scroll-snap-align:center;padding:8px 18px 12px}
+.gtop{background:var(--grad);color:#fff;border-radius:26px 26px 0 0;padding:18px 18px 16px;display:flex;gap:14px;align-items:center}
+.gtop .ico{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);color:#fff}
+.gtop small{display:block;font-size:14px;opacity:.85}
+.gtop h2{margin:2px 0 0;font:800 25px/1.1 Sora,sans-serif;color:#fff;text-wrap:balance}
+.gbody{border:1px solid var(--line);border-top:0;border-radius:0 0 26px 26px;padding:16px 18px 18px;background:var(--bg)}
+.cb{font-size:18px;line-height:1.5}
+.cb p{margin:0 0 12px}
+.cb ul{margin:0 0 12px;padding-left:22px}
+.cb li{margin-bottom:6px}
+.vis{background:var(--surface);border-radius:20px;padding:14px;margin:4px 0 14px}
+.bub{max-width:90%;padding:10px 14px;border-radius:18px;margin:6px 0;font-size:16px;width:fit-content}
+.bub.yo{margin-left:auto;background:var(--gradb);color:#fff;border-bottom-right-radius:6px}
+.bub.bp{background:var(--bg);border-bottom-left-radius:6px}
+.bub small{display:block;font:700 12.5px Sora,sans-serif;opacity:.8}
+.say{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--bg);margin-bottom:8px}
+.say span{font-size:14px;color:var(--muted);font-weight:600}
+.say b{font-weight:600;font-size:16px}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:6px 0;font-size:17px}
+.steps i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font:800 16px Sora,sans-serif;font-style:normal}
+.mininav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:16px;padding:8px 4px;text-align:center;font:600 12.5px Inter,sans-serif;color:var(--muted)}
+.mininav span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mininav .mid{color:#fff}
+.mininav .mid em{width:40px;height:40px;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+.swatch{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:17px}
+.swatch i{flex:none;width:36px;height:36px;border-radius:12px}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:center;font:600 14px Inter,sans-serif}
+.flow span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.flow .ico{width:46px;height:46px}
+.flow em{color:var(--muted);font-style:normal;font-size:20px}
+.gacts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.gacts .btn{height:52px;font-size:15px}
+.gnav{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px 12px}
+.gnav .btn{width:auto;min-width:120px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--violet);width:20px;border-radius:4px}
+</style>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const hoy = new Date(); hoy.setHours(12,0,0,0);
+const dia = n => { const d = new Date(hoy); d.setDate(d.getDate() - n); return d; };
+const fdate = n => dia(n).toLocaleDateString('es-CL', {day:'numeric', month:'short'}).replace('.', '');
+const ago = n => n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
+const money = n => '$' + Math.round(n).toLocaleString('es-CL');
+const pct = x => Math.round(x * 100) + '%';
+const up10 = x => Math.ceil(x / 10) * 10;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+const I = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>',
+  doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>',
+  truck:'<path d="M2 6h11v10H2z"/><path d="M13 9h5l3 3v4h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  calc:'<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7"/><path d="M8.5 11h1M11.5 11h1M14.5 11h1M8.5 14.5h1M11.5 14.5h1M14.5 14.5h1M8.5 18h1M11.5 18h4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  send:'<path d="M4 12l16-8-6 16-2-7z"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  speaker:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+  alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- Datos de ejemplo ---------- */
+const clientes = [
+  {id:'bh', n:'BH', full:'Comercial BH', m:25},
+  {id:'andes', n:'Clínica Andes', full:'Clínica Andes', m:30},
+  {id:'pehuen', n:'Constructora Pehuén', full:'Constructora Pehuén', m:35},
+  {id:'marcos', n:'Colegio San Marcos', full:'Colegio San Marcos', m:40}
+];
+const proveedores = [
+  {id:'austral', n:'Distribuidora Austral', canal:'WhatsApp', ic:'chat', c:'+56 9 5555 1201'},
+  {id:'maipo', n:'Suministros Maipo', canal:'Tienda web', ic:'globe', c:'Compra online'},
+  {id:'losandes', n:'Comercial Los Andes', canal:'Teléfono', ic:'phone', c:'+56 2 2555 0142'},
+  {id:'higiene', n:'Higiene Total', canal:'Correo', ic:'mail', c:'Cotiza por correo'}
+];
+const productos = [
+  {id:'guantes-m', n:'Guantes nitrilo M', u:'caja 100 un.', k:['guante','nitrilo']},
+  {id:'guantes-l', n:'Guantes nitrilo L', u:'caja 100 un.', k:['guante','nitrilo']},
+  {id:'cloro', n:'Cloro gel 900 ml', u:'unidad', k:['cloro']},
+  {id:'toalla', n:'Toalla interfoliada', u:'caja 2.000 hojas', k:['toalla']},
+  {id:'bolsas', n:'Bolsas de basura 80x110', u:'paquete 10 un.', k:['bolsa','basura']},
+  {id:'alcohol', n:'Alcohol gel 1 L', u:'unidad', k:['alcohol']},
+  {id:'papel', n:'Papel higiénico jumbo', u:'pack 6 rollos', k:['papel','higienico']}
+];
+const costos = [
+  {p:'guantes-m', prov:'austral', c:4200, d:3}, {p:'guantes-m', prov:'maipo', c:4350, d:12}, {p:'guantes-m', prov:'losandes', c:4490, d:41},
+  {p:'guantes-l', prov:'austral', c:4250, d:9}, {p:'guantes-l', prov:'maipo', c:4390, d:25},
+  {p:'cloro', prov:'higiene', c:1150, d:5}, {p:'cloro', prov:'austral', c:1190, d:20},
+  {p:'toalla', prov:'maipo', c:7900, d:15}, {p:'toalla', prov:'higiene', c:8100, d:38},
+  {p:'bolsas', prov:'losandes', c:3700, d:2}, {p:'bolsas', prov:'austral', c:3890, d:27},
+  {p:'alcohol', prov:'higiene', c:2650, d:36}, {p:'alcohol', prov:'maipo', c:2790, d:10},
+  {p:'papel', prov:'maipo', c:9800, d:6}, {p:'papel', prov:'losandes', c:10200, d:18}
+];
+const hist = [
+  {p:'guantes-m', cli:'bh', pr:4990, q:40, d:40}, {p:'guantes-m', cli:'andes', pr:5450, q:20, d:45},
+  {p:'guantes-l', cli:'bh', pr:5150, q:30, d:20}, {p:'cloro', cli:'marcos', pr:1990, q:60, d:50},
+  {p:'papel', cli:'marcos', pr:15900, q:40, d:22}, {p:'bolsas', cli:'pehuen', pr:5900, q:30, d:60}
+];
+let ocs = [
+  {id:'4512', cli:'bh', d:5, lines:[{p:'guantes-m', q:50, pr:5100}],
+   guias:[{n:'881', d:3, items:{'guantes-m':30}}], facturas:[{n:'1203', d:3, guias:['881']}], pagos:[]},
+  {id:'4488', cli:'bh', d:20, lines:[{p:'cloro', q:120, pr:1890}, {p:'toalla', q:40, pr:10900}],
+   guias:[{n:'870', d:18, items:{cloro:120, toalla:25}}, {n:'876', d:8, items:{toalla:10}}],
+   facturas:[{n:'1190', d:17, guias:['870']}], pagos:[{f:'1190', d:6}]},
+  {id:'3021', cli:'andes', d:35, lines:[{p:'alcohol', q:60, pr:4350}],
+   guias:[{n:'852', d:33, items:{alcohol:60}}], facturas:[{n:'1171', d:33, guias:['852']}], pagos:[]},
+  {id:'7710', cli:'pehuen', d:2, lines:[{p:'bolsas', q:30, pr:6200}], guias:[], facturas:[], pagos:[]},
+  {id:'4401', cli:'bh', d:75, lines:[{p:'papel', q:80, pr:13900}],
+   guias:[{n:'811', d:72, items:{papel:80}}], facturas:[{n:'1120', d:72, guias:['811']}], pagos:[{f:'1120', d:45}]}
+];
+const DESPACHO = 5000;
+
+const P = id => productos.find(x => x.id === id);
+const C = id => clientes.find(x => x.id === id);
+const PV = id => proveedores.find(x => x.id === id);
+const plur = u => { const w = u.split(' ')[0]; return {caja:'cajas', unidad:'unidades', paquete:'paquetes', pack:'packs'}[w] || w; };
+const vig = d => d < 7 ? ['blue','Vigente'] : d <= 30 ? ['yellow','Revisar'] : ['red','Antiguo'];
+const vigPill = d => { const [c, t] = vig(d); return `<span class="pill c-${c}">${t}</span>`; };
+
+function ventasDe(pid) {
+  const out = hist.filter(v => v.p === pid).map(v => ({...v}));
+  ocs.forEach(o => o.lines.forEach(l => { if (l.p === pid) out.push({p:pid, cli:o.cli, pr:l.pr, q:l.q, d:o.d, oc:o.id}); }));
+  return out.sort((a, b) => a.d - b.d);
+}
+const ultimo = (pid, cli) => ventasDe(pid).find(v => v.cli === cli);
+function ultimosPorCliente(pid) { const seen = {}, r = []; ventasDe(pid).forEach(v => { if (!seen[v.cli]) { seen[v.cli] = 1; r.push(v); } }); return r; }
+const costosDe = pid => costos.filter(c => c.p === pid).sort((a, b) => a.c - b.c);
+
+function ocCalc(o) {
+  const pr = pid => (o.lines.find(l => l.p === pid) || {pr:0}).pr;
+  const lines = o.lines.map(l => { const ent = o.guias.reduce((s, g) => s + (g.items[l.p] || 0), 0); return {...l, ent, pend:Math.max(0, l.q - ent)}; });
+  const gNeto = g => Object.entries(g.items).reduce((s, [p, q]) => s + q * pr(p), 0);
+  const fact = new Set(o.facturas.flatMap(f => f.guias));
+  const sinFact = o.guias.filter(g => !fact.has(g.n));
+  const fTotal = f => Math.round(f.guias.reduce((s, n) => s + gNeto(o.guias.find(g => g.n === n)), 0) * 1.19);
+  const pag = new Set(o.pagos.map(p => p.f));
+  const impagas = o.facturas.filter(f => !pag.has(f.n));
+  const pedU = lines.reduce((s, l) => s + l.q, 0), entU = lines.reduce((s, l) => s + l.ent, 0);
+  const pendU = pedU - entU;
+  const pendNeto = lines.reduce((s, l) => s + l.pend * l.pr, 0);
+  const sinFactNeto = sinFact.reduce((s, g) => s + gNeto(g), 0);
+  const cobrar = impagas.reduce((s, f) => s + fTotal(f), 0);
+  const vencidas = impagas.filter(f => f.d > 30);
+  const estado = !o.guias.length ? ['violet','Sin entregas'] : pendU > 0 ? ['yellow','Entrega parcial'] : (sinFact.length || impagas.length) ? ['blue','Entregada'] : ['gray','Cerrada'];
+  return {lines, gNeto, sinFact, fTotal, impagas, pedU, entU, pendU, pendNeto, sinFactNeto, cobrar, vencidas, estado, cerrada:estado[1] === 'Cerrada'};
+}
+function totales() {
+  const t = {ocPend:0, pendNeto:0, guias:[], sinFactNeto:0, fact:0, cobrar:0, venc:0};
+  ocs.forEach(o => { const c = ocCalc(o); if (c.pendU) { t.ocPend++; t.pendNeto += c.pendNeto; }
+    c.sinFact.forEach(g => t.guias.push({o, g, neto:c.gNeto(g)})); t.sinFactNeto += c.sinFactNeto;
+    t.fact += c.impagas.length; t.cobrar += c.cobrar; t.venc += c.vencidas.length; });
+  return t;
+}
+function quote(o) {
+  const cs = costosDe(o.p), c = cs.find(x => x.prov === o.prov) || cs[0];
+  const m = (o.m ?? C(o.cli).m) / 100, costoU = c.c + o.desp / Math.max(1, o.q);
+  const sug = up10(costoU / (1 - m)), precio = o.precio ?? sug, real = 1 - costoU / precio;
+  const neto = precio * o.q, iva = Math.round(neto * 0.19);
+  return {c, m, costoU, sug, precio, real, neto, iva, total:neto + iva, ult:ultimo(o.p, o.cli)};
+}
+
+/* ---------- Estado de la interfaz ---------- */
+let cot = {cli:'bh', p:'guantes-m', q:50, prov:null, m:null, desp:DESPACHO, precio:null};
+let ordFiltro = 'saldo', conTab = 'clientes', busq = '', voz = false, escuchando = false, gi = 0;
+const guion = ['Cotiza 50 cajas de guantes nitrilo M para BH', 'Dame el último precio de venta que le di a BH por el cloro gel', '¿Qué tengo pendiente con BH?', '¿Qué guías tengo sin facturar?', '¿Cuánto me debe la Clínica Andes?', '¿Quién me da más barato los guantes nitrilo L?', 'Dame el precio de los guantes nitrilo M'];
+let chat = [{who:'bot', html:'Hola, Bea. Dime qué necesitas: cotizar, un último precio, tus pendientes o lo que te deben.'}];
+
+const head = (t, back, sub) => `<header class="head">${back ? `<div class="headrow"><button class="back" data-go="${back}" aria-label="Volver">${ic('back')}</button></div>` : ''}<h1>${t}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</header>`;
+
+/* ---------- Inicio ---------- */
+function vInicio() {
+  const t = totales();
+  const fecha = hoy.toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long'});
+  const pend = ocs.filter(o => ocCalc(o).pendU > 0).sort((a, b) => b.d - a.d).slice(0, 3);
+  return `<section class="hero">
+    <div class="hero-top"><span class="brand">Bea<i>Pro</i></span><span class="sample">Maqueta · datos de ejemplo</span></div>
+    <h1>Hola, Bea</h1>
+    <p class="date">${fecha.charAt(0).toUpperCase() + fecha.slice(1)}</p>
+    <button class="talk" data-go="asistente"><span class="talkmic">${ic('mic', 28)}</span><span><b>Habla con BeaPro</b><small>"Cotiza 50 cajas de guantes nitrilo M para BH"</small></span></button>
+  </section>
+  <section class="pad">
+    <button class="guiaentry" data-go="guia"><span class="ico">${ic('info', 24)}</span><span><b>¿Cómo se usa BeaPro?</b><span style="font-size:15px">12 tarjetas cortas, con audio. 3 minutos.</span></span></button>
+    <h2>Hoy tienes</h2>
+    <button class="row" data-act="filtro" data-f="saldo"><span class="ico c-violet">${ic('truck')}</span><span class="main"><b>Por entregar</b><span class="sub">${t.ocPend} O/C con saldo pendiente</span></span><span class="val">${money(t.pendNeto)}</span></button>
+    <button class="row" data-act="filtro" data-f="sinfact"><span class="ico c-yellow">${ic('receipt')}</span><span class="main"><b>Guías sin facturar</b><span class="sub">${t.guias.length} ${t.guias.length === 1 ? 'guía' : 'guías'} · monto neto</span></span><span class="val">${money(t.sinFactNeto)}</span></button>
+    <button class="row" data-act="filtro" data-f="cobrar"><span class="ico ${t.venc ? 'c-red' : 'c-blue'}">${ic('cash')}</span><span class="main"><b>Por cobrar</b><span class="sub">${t.fact} facturas${t.venc ? ` · <span class="redtxt">${t.venc} vencida${t.venc > 1 ? 's' : ''}</span>` : ''}</span></span><span class="val">${money(t.cobrar)}</span></button>
+    <h2>Accesos rápidos</h2>
+    <div class="quick">
+      <button class="q1" data-act="nuevacot">${ic('calc', 26)}Cotizar</button>
+      <button class="q2" data-go="buscar">${ic('search', 26)}Buscar precio</button>
+      <button class="q3" data-act="nuevaoc">${ic('plus', 26)}Nueva O/C</button>
+    </div>
+    <h2>Saldos por entregar</h2>
+    ${pend.map(ocCard).join('')}
+  </section>`;
+}
+function ocCard(o) {
+  const c = ocCalc(o), cl = C(o.cli);
+  const tags = [];
+  if (c.pendU) tags.push(`<span class="pill c-violet">Faltan ${c.pendU} un.</span>`);
+  if (c.sinFact.length) tags.push(`<span class="pill c-yellow">${c.sinFact.length} guía sin facturar</span>`);
+  if (c.cobrar) tags.push(`<span class="pill ${c.vencidas.length ? 'c-red' : 'c-blue'}">${c.vencidas.length ? 'Vencida · ' : 'Por cobrar '}${money(c.cobrar)}</span>`);
+  if (!tags.length) tags.push(`<span class="pill c-gray">Todo entregado, facturado y pagado</span>`);
+  return `<button class="occard" data-go="oc-${o.id}">
+    <span class="octop"><b>O/C ${o.id}</b><span class="pill c-${c.estado[0]}">${c.estado[1]}</span></span>
+    <span class="sub" style="display:block">${cl.n} · ${fdate(o.d)} · entregado ${c.entU} de ${c.pedU}</span>
+    <span class="bar"><i style="width:${Math.round(c.entU / c.pedU * 100)}%"></i></span>
+    <span class="octags">${tags.join('')}</span></button>`;
+}
+
+/* ---------- Buscar y producto ---------- */
+function vBuscar() {
+  return `${head('Buscar precio', '', 'Último precio de venta y mejor costo, al tiro.')}
+  <section class="pad"><div class="search">${ic('search', 20)}<input class="inp" id="bq" type="search" placeholder="Ej: guantes, cloro, papel" value="${esc(busq)}" autocomplete="off" aria-label="Buscar producto"></div>
+  <div id="blist" style="margin-top:14px">${listaProd()}</div></section>`;
+}
+function listaProd() {
+  const q = norm(busq.trim());
+  const ps = productos.filter(p => !q || norm(p.n).includes(q) || p.k.some(k => k.includes(q)));
+  if (!ps.length) return `<p class="empty">No encontré "${esc(busq)}". Prueba con otra palabra.</p>`;
+  return ps.map(p => { const v = ventasDe(p.id)[0], c = costosDe(p.id)[0];
+    return `<button class="row prodrow" data-go="producto-${p.id}"><span class="main"><b>${p.n}</b><span class="sub">${p.u} · costo desde ${money(c.c)} ${vigPill(c.d)}</span></span><span><span class="val" style="display:block">${v ? money(v.pr) : '—'}</span><span class="sub">${v ? C(v.cli).n : 'sin ventas'}</span></span></button>`; }).join('');
+}
+function vProducto(id) {
+  const p = P(id); if (!p) return vBuscar();
+  const vs = ultimosPorCliente(id), cs = costosDe(id);
+  return `${head(p.n, 'buscar', p.u)}
+  <section class="pad">
+    <h2>Último precio de venta</h2>
+    ${vs.length ? vs.map(v => `<div class="row"><span class="ico c-violet">${ic('users', 20)}</span><span class="main"><b>${C(v.cli).n}</b><span class="sub">${fdate(v.d)} · ${ago(v.d)}${v.oc ? ` · O/C ${v.oc}` : ''}</span></span><span class="val">${money(v.pr)}</span></div>`).join('') : '<p class="empty">Aún no le vendes este producto a nadie.</p>'}
+    <h2>Costo por proveedor</h2>
+    ${cs.map((c, i) => { const pv = PV(c.prov); return `<div class="row"><span class="ico ${i ? 'c-gray' : 'c-blue'}">${ic(pv.ic, 20)}</span><span class="main"><b>${pv.n}</b><span class="sub">${pv.canal} · ${ago(c.d)} ${vigPill(c.d)}</span></span><span class="val">${money(c.c)}</span></div>`; }).join('')}
+    <div class="btns"><button class="btn primary" data-act="cotprod" data-p="${id}">${ic('calc', 20)} Cotizar este producto</button></div>
+  </section>`;
+}
+
+/* ---------- Cotizar ---------- */
+function vCotizar() {
+  const r = quote(cot), cs = costosDe(cot.p), sel = cot.prov || cs[0].prov;
+  return `${head('Cotizar', '', 'Costo + despacho + margen + IVA.')}
+  <section class="pad">
+    <div class="field"><span class="lbl">Cliente</span><div class="chips">${clientes.map(c => `<button class="chip ${c.id === cot.cli ? 'on' : ''}" data-act="ccli" data-id="${c.id}">${c.n}</button>`).join('')}</div></div>
+    <div class="field"><label for="cpr">Producto</label><select class="inp" id="cpr">${productos.map(p => `<option value="${p.id}" ${p.id === cot.p ? 'selected' : ''}>${p.n} · ${p.u}</option>`).join('')}</select></div>
+    <div class="field"><label for="cq">Cantidad (${plur(P(cot.p).u)})</label><div class="stepper"><button data-act="qm" aria-label="Menos">−</button><input class="inp" id="cq" type="number" inputmode="numeric" min="1" value="${cot.q}"><button data-act="qp" aria-label="Más">+</button></div></div>
+    <div class="field"><span class="lbl">Proveedor (el más barato viene marcado)</span>
+      ${cs.map(c => { const pv = PV(c.prov); return `<button class="prov ${c.prov === sel ? 'on' : ''}" data-act="cprov" data-id="${c.prov}"><span class="radio"></span><span class="main"><b>${pv.n}</b><span class="sub">${pv.canal} · ${ago(c.d)} ${vigPill(c.d)}</span></span><span class="val">${money(c.c)}</span></button>`; }).join('')}
+    </div>
+    <div class="field"><div class="rangehead"><label for="cm" class="lbl">Margen sobre la venta</label><b id="cmv">${pct(r.m)}</b></div><input id="cm" type="range" min="20" max="40" step="1" value="${Math.round(r.m * 100)}"><p class="sub">Habitual con ${C(cot.cli).n}: ${C(cot.cli).m}%</p></div>
+    <div class="two">
+      <div class="field"><label for="cd">Despacho por entrega</label><input class="inp" id="cd" type="number" inputmode="numeric" step="500" min="0" value="${cot.desp}"></div>
+      <div class="field"><label for="cp">Precio a ofrecer (neto c/u)</label><input class="inp" id="cp" type="number" inputmode="numeric" step="10" min="1" value="${r.precio}"></div>
+    </div>
+    <div id="cotres">${cotRes(r)}</div>
+    <div class="btns"><button class="btn primary" data-act="enviarcot">${ic('send', 20)} Enviar a ${C(cot.cli).n}</button><button class="btn ghost" data-act="borrador">Guardar borrador</button></div>
+  </section>`;
+}
+function cotRes(r) {
+  const cl = C(cot.cli), p = P(cot.p), al = [];
+  if (r.real < r.m - 0.0005) al.push(`<div class="alert a-red">${ic('alert', 20)}<span>Con ${money(r.precio)} tu margen real es <b>${pct(r.real)}</b>, bajo el ${pct(r.m)} que buscas con ${cl.n}.</span></div>`);
+  if (r.ult && r.precio > r.ult.pr) al.push(`<div class="alert a-yellow">${ic('info', 20)}<span>Sube ${money(r.precio - r.ult.pr)} respecto del último precio a ${cl.n}: <b>${money(r.ult.pr)}</b>, ${ago(r.ult.d)}${r.ult.oc ? ` (O/C ${r.ult.oc})` : ''}. Con ese precio tu margen sería ${pct(1 - r.costoU / r.ult.pr)}.<br><button class="mini" data-act="useult">Usar último precio (${money(r.ult.pr)})</button></span></div>`);
+  else if (r.ult) al.push(`<div class="alert a-blue">${ic('info', 20)}<span>Último precio a ${cl.n}: <b>${money(r.ult.pr)}</b>, ${ago(r.ult.d)}.</span></div>`);
+  else al.push(`<div class="alert a-blue">${ic('info', 20)}<span>Primera venta de ${p.n} a ${cl.n}.</span></div>`);
+  if (r.c.d > 30) al.push(`<div class="alert a-red">${ic('alert', 20)}<span>El costo de ${PV(r.c.prov).n} tiene ${r.c.d} días. Confírmalo antes de enviar.</span></div>`);
+  return `<div class="result"><span class="k">Precio neto por ${plur(p.u).replace(/s$/, '').replace(/de$/, 'd')}</span>
+    <div class="big">${money(r.precio)}</div>
+    <span class="k">Margen real ${pct(r.real)} · costo con despacho ${money(r.costoU)}</span>
+    <div class="tot"><span>Neto (${cot.q} × ${money(r.precio)})</span><span>${money(r.neto)}</span><span>IVA 19%</span><span>${money(r.iva)}</span><span class="t">Total</span><span class="t">${money(r.total)}</span></div></div>${al.join('')}`;
+}
+function updCot(syncPrecio) {
+  const r = quote(cot);
+  if (syncPrecio && $('#cp')) $('#cp').value = r.precio;
+  if ($('#cmv')) $('#cmv').textContent = pct(r.m);
+  if ($('#cotres')) $('#cotres').innerHTML = cotRes(r);
+}
+function textoCot() {
+  const r = quote(cot), p = P(cot.p);
+  return `Hola, te envío la cotización solicitada:\n\n${p.n} (${p.u})\nCantidad: ${cot.q}\nPrecio unitario neto: ${money(r.precio)}\n\nTotal neto: ${money(r.neto)}\nIVA 19%: ${money(r.iva)}\nTotal: ${money(r.total)}\n\nDespacho incluido. Válida por 5 días hábiles.\nSaludos, Bea`;
+}
+
+/* ---------- Asistente ---------- */
+function vAsistente() {
+  return `<header class="head ahead"><div><h1>BeaPro</h1><p class="sub">Tu asistente de voz</p></div><button class="voz ${voz ? 'on' : ''}" data-act="voz" aria-pressed="${voz}">${ic('speaker', 18)} ${voz ? 'Lee en voz alta' : 'Voz apagada'}</button></header>
+  <div class="chat" id="chat">${chatHTML()}</div>
+  <div class="sugs"><p class="lbl">Prueba diciendo</p><div class="sugrow">${guion.map((g, i) => `<button class="chip" data-act="say" data-i="${i}">${g}</button>`).join('')}</div></div>
+  <p class="note">En esta maqueta el micrófono simula la voz. En la app real te escucha a ti, también con "Oye Siri, BeaPro".</p>
+  <div class="composer"><form id="chatform"><input class="inp" id="chatin" placeholder="Escribe aquí…" autocomplete="off" aria-label="Mensaje"><button class="send" aria-label="Enviar">${ic('send', 20)}</button></form><button class="mic ${escuchando ? 'on' : ''}" data-act="mic" aria-label="Hablar">${ic('mic', 30)}</button></div>`;
+}
+function chatHTML() {
+  return chat.map(m => m.who === 'me' ? `<div class="msg me">${m.html}</div>` :
+    m.who === 'listen' ? `<div class="msg bot"><span class="listen"><span class="bars"><i></i><i></i><i></i><i></i></span>Escuchando…</span></div>` :
+    `<div class="msg bot"><span class="who">BeaPro</span>${m.html}${m.act ? `<br><button class="msgact" ${m.act.attrs}>${m.act.label} ${ic('chev', 16)}</button>` : ''}</div>`).join('');
+}
+function pintaChat() { const el = $('#chat'); if (!el) return; el.innerHTML = chatHTML(); view.scrollTop = view.scrollHeight; }
+function hablar(html) {
+  if (!voz) return;
+  try { const d = document.createElement('div'); d.innerHTML = html; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(d.textContent); u.lang = 'es-CL'; speechSynthesis.speak(u); } catch (e) {}
+}
+function preguntar(txt) {
+  chat = chat.filter(m => m.who !== 'listen');
+  chat.push({who:'me', html:esc(txt)});
+  const r = responder(txt);
+  chat.push({who:'bot', html:r.html, act:r.act});
+  pintaChat(); hablar(r.html);
+}
+function responder(txt) {
+  const t = norm(txt);
+  const cli = /\bbh\b/.test(t) ? 'bh' : /andes|clinica/.test(t) ? 'andes' : /pehuen|constructora/.test(t) ? 'pehuen' : /marcos|colegio/.test(t) ? 'marcos' : null;
+  let pid = null;
+  if (/guante|nitrilo/.test(t)) pid = /\bl\b/.test(t) ? 'guantes-l' : 'guantes-m';
+  else { const f = productos.find(p => p.k.some(k => t.includes(k))); pid = f ? f.id : null; }
+  const num = +((t.match(/\b(\d{1,5})\b/) || [])[1] || 0);
+  const pideProd = {html:'¿De qué producto? Por ejemplo: guantes nitrilo M, cloro gel o papel higiénico jumbo.'};
+
+  if (/sin factur|\bguias?\b/.test(t)) {
+    const g = totales().guias;
+    if (!g.length) return {html:'No tienes guías sin facturar. Todo lo entregado está facturado.'};
+    return {html:`Tienes <b>${g.length} ${g.length === 1 ? 'guía' : 'guías'} sin facturar</b>:<br>` + g.map(x => `• Guía ${x.g.n}, O/C ${x.o.id} (${C(x.o.cli).n}): ${money(x.neto)} neto, ${ago(x.g.d)}`).join('<br>'),
+      act:{label:`Ver O/C ${g[0].o.id}`, attrs:`data-go="oc-${g[0].o.id}"`}};
+  }
+  if (/debe|cobrar|impag/.test(t)) {
+    const list = [];
+    ocs.filter(o => !cli || o.cli === cli).forEach(o => { const c = ocCalc(o); c.impagas.forEach(f => list.push({o, f, tot:c.fTotal(f)})); });
+    const quien = cli ? C(cli).n : 'Tus clientes';
+    if (!list.length) return {html:`${quien} no te debe nada. Todas las facturas están pagadas.`};
+    const sum = list.reduce((s, x) => s + x.tot, 0);
+    return {html:`${quien} te ${cli ? 'debe' : 'deben'} <b>${money(sum)}</b> con IVA:<br>` + list.map(x => `• Factura ${x.f.n} (O/C ${x.o.id}): ${money(x.tot)}, ${ago(x.f.d)}${x.f.d > 30 ? ' <span class="redtxt">vencida</span>' : ''}`).join('<br>'),
+      act:{label:'Ver órdenes', attrs:'data-act="filtro" data-f="cobrar"'}};
+  }
+  if (/pendiente|falta|por entregar/.test(t)) {
+    const list = ocs.filter(o => (!cli || o.cli === cli) && ocCalc(o).pendU > 0);
+    const quien = cli ? `Con ${C(cli).n}` : 'En total';
+    if (!list.length) return {html:`${quien} no tienes nada pendiente por entregar.`};
+    const items = list.flatMap(o => ocCalc(o).lines.filter(l => l.pend).map(l => `• O/C ${o.id}: ${l.pend} ${plur(P(l.p).u)} de ${P(l.p).n}`));
+    return {html:`${quien} tienes <b>${list.length} O/C con saldo por entregar</b>:<br>${items.join('<br>')}`, act:{label:`Ver O/C ${list[0].id}`, attrs:`data-go="oc-${list[0].id}"`}};
+  }
+  if (/cotiza/.test(t)) {
+    if (!pid) return pideProd;
+    if (!cli) return {html:'¿Para qué cliente es la cotización? BH, Clínica Andes, Constructora Pehuén o Colegio San Marcos.'};
+    const q = num || 10, r = quote({cli, p:pid, q, prov:null, m:null, desp:DESPACHO, precio:null}), p = P(pid), cl = C(cli);
+    let h = `<b>${p.n}, ${q} ${plur(p.u)}.</b><br>Costo con ${PV(r.c.prov).n}: ${money(r.c.c)}, ${ago(r.c.d)}.<br>Precio sugerido: <b>${money(r.sug)} neto</b>, total ${money(r.total)} con IVA.`;
+    if (r.ult) h += `<br>A ${cl.n} le cobraste ${money(r.ult.pr)} ${ago(r.ult.d)}${r.ult.pr < r.sug ? `; con ese precio tu margen baja a <span class="redtxt">${pct(1 - r.costoU / r.ult.pr)}</span>` : ''}.`;
+    if (r.c.d > 30) h += `<br><span class="redtxt">Ojo: ese costo tiene ${r.c.d} días.</span>`;
+    return {html:h + '<br>¿Qué precio uso?', act:{label:'Abrir cotización', attrs:`data-act="opencot" data-cli="${cli}" data-p="${pid}" data-q="${q}"`}};
+  }
+  if (/costo|barato|proveedor/.test(t)) {
+    if (!pid) return pideProd;
+    const cs = costosDe(pid), p = P(pid);
+    return {html:`<b>${p.n}</b>: el más barato es ${PV(cs[0].prov).n} con <b>${money(cs[0].c)}</b>, ${ago(cs[0].d)} (${vig(cs[0].d)[1].toLowerCase()}).` + cs.slice(1).map(c => `<br>• ${PV(c.prov).n}: ${money(c.c)}, ${ago(c.d)}`).join(''),
+      act:{label:'Ver producto', attrs:`data-go="producto-${pid}"`}};
+  }
+  if (/precio|vendi|valor|cobre/.test(t)) {
+    if (!pid) return pideProd;
+    const p = P(pid);
+    if (cli) { const u = ultimo(pid, cli);
+      return u ? {html:`A ${C(cli).n} le vendiste ${p.n} a <b>${money(u.pr)} neto</b> el ${fdate(u.d)} (${ago(u.d)})${u.oc ? `, O/C ${u.oc}` : ''}.`, act:{label:'Cotizar de nuevo', attrs:`data-act="opencot" data-cli="${cli}" data-p="${pid}" data-q="${u.q}"`}}
+               : {html:`No tengo ventas de ${p.n} a ${C(cli).n}.`}; }
+    const vs = ultimosPorCliente(pid);
+    if (!vs.length) return {html:`Aún no has vendido ${p.n}.`};
+    return {html:`<b>${p.n}</b>, último precio por cliente:<br>` + vs.map(v => `• ${C(v.cli).n}: ${money(v.pr)}, ${ago(v.d)}`).join('<br>'), act:{label:'Ver producto', attrs:`data-go="producto-${pid}"`}};
+  }
+  return {html:'No te entendí bien. Puedes pedirme: "cotiza 30 cajas de guantes nitrilo M para BH", "¿qué tengo pendiente con BH?" o "¿cuánto me debe la Clínica Andes?".'};
+}
+
+/* ---------- Órdenes de compra ---------- */
+function vOrdenes() {
+  const f = ordFiltro;
+  const list = ocs.filter(o => { const c = ocCalc(o);
+    return f === 'todas' ? true : f === 'cerradas' ? c.cerrada : f === 'sinfact' ? c.sinFact.length > 0 : f === 'cobrar' ? c.cobrar > 0 : !c.cerrada; })
+    .sort((a, b) => a.d - b.d);
+  const seg = [['saldo','Con saldo'], ['sinfact','Sin facturar'], ['cobrar','Por cobrar'], ['todas','Todas']];
+  return `${head('Órdenes de compra', '', 'Cada O/C con sus guías, facturas y pagos.')}
+  <section class="pad">
+    <div class="seg" role="tablist">${seg.map(([k, t]) => `<button class="${f === k ? 'on' : ''}" data-act="filtro" data-f="${k}" role="tab" aria-selected="${f === k}">${t}</button>`).join('')}</div>
+    <div class="btns" style="margin:0 0 14px"><button class="btn violet" data-act="nuevaoc">${ic('plus', 20)} Nueva O/C</button></div>
+    ${list.length ? list.map(ocCard).join('') : '<p class="empty">No hay órdenes en este filtro.</p>'}
+  </section>`;
+}
+function vOC(id) {
+  const o = ocs.find(x => x.id === id); if (!o) return vOrdenes();
+  const c = ocCalc(o), cl = C(o.cli);
+  const ev = [{d:o.d, i:'doc', k:'violet', t:'O/C recibida', s:`${o.lines.length} ${o.lines.length > 1 ? 'productos' : 'producto'} · ${money(o.lines.reduce((s, l) => s + l.q * l.pr, 0))} neto`}];
+  o.guias.forEach(g => ev.push({d:g.d, i:'truck', k:'blue', t:`Guía de despacho ${g.n}`, s:Object.entries(g.items).map(([p, q]) => `${q} ${plur(P(p).u)} de ${P(p).n}`).join(', ')}));
+  o.facturas.forEach(f => ev.push({d:f.d, i:'receipt', k:'yellow', t:`Factura ${f.n}`, s:`${money(c.fTotal(f))} con IVA · ${f.guias.length > 1 ? 'guías' : 'guía'} ${f.guias.join(' y ')}`}));
+  o.pagos.forEach(p => ev.push({d:p.d, i:'cash', k:'violet', t:`Pago factura ${p.f}`, s:money(c.fTotal(o.facturas.find(f => f.n === p.f)))}));
+  ev.sort((a, b) => a.d - b.d);
+  return `${head(`O/C ${o.id}`, 'ordenes', `${cl.full} · recibida el ${fdate(o.d)} · <span class="pill c-${c.estado[0]}">${c.estado[1]}</span>`)}
+  <section class="pad">
+    <div class="tiles">
+      <div class="tile c-violet"><span>Por entregar</span><b>${c.pendU} un.</b></div>
+      <div class="tile c-yellow"><span>Sin facturar</span><b>${money(c.sinFactNeto)}</b></div>
+      <div class="tile ${c.vencidas.length ? 'c-red' : 'c-blue'}"><span>${c.vencidas.length ? 'Vencido' : 'Por cobrar'}</span><b>${money(c.cobrar)}</b></div>
+    </div>
+    <p class="sub">Sin facturar en neto; por cobrar con IVA.</p>
+    <div class="acts">
+      <button class="btn primary" data-act="entrega" data-id="${o.id}" ${c.pendU ? '' : 'disabled'}>${ic('truck', 20)}Registrar entrega</button>
+      <button class="btn ghost" data-act="facturar" data-id="${o.id}" ${c.sinFact.length ? '' : 'disabled'}>${ic('receipt', 20)}Facturar guías</button>
+      <button class="btn ghost" data-act="pago" data-id="${o.id}" ${c.impagas.length ? '' : 'disabled'}>${ic('cash', 20)}Registrar pago</button>
+    </div>
+    <h2>Productos</h2>
+    ${c.lines.map(l => `<div class="line"><span class="main"><b>${P(l.p).n}</b><span class="sub">Pedido ${l.q} · entregado ${l.ent} · ${money(l.pr)} c/u</span></span>${l.pend ? `<span class="pill c-violet">Faltan ${l.pend}</span>` : '<span class="pill c-gray">Completo</span>'}</div>`).join('')}
+    <h2>Movimientos</h2>
+    <div class="tl">${ev.map(e => `<div class="ev"><span class="ico c-${e.k}">${ic(e.i, 18)}</span><span><b>${e.t}</b><span class="sub" style="display:block">${fdate(e.d)} · ${e.s}</span></span></div>`).join('')}</div>
+  </section>`;
+}
+
+/* ---------- Contactos ---------- */
+function vContactos() {
+  const tabs = `<div class="seg">${[['clientes','Clientes'], ['proveedores','Proveedores']].map(([k, t]) => `<button class="${conTab === k ? 'on' : ''}" data-act="ctab" data-t="${k}">${t}</button>`).join('')}</div>`;
+  const body = conTab === 'clientes'
+    ? clientes.map(c => { const os = ocs.filter(o => o.cli === c.id), deb = os.reduce((s, o) => s + ocCalc(o).cobrar, 0);
+        return `<button class="contact" data-act="editcli" data-id="${c.id}"><b>${c.full}</b><span class="sub">${os.length} O/C registradas${deb ? ` · te debe ${money(deb)}` : ''}</span><span class="octags"><span class="pill c-violet">Margen ${c.m}%</span><span class="pill c-blue">Neto + IVA</span></span></button>`; }).join('')
+    : proveedores.map(p => { const n = costos.filter(c => c.prov === p.id).length;
+        return `<div class="contact"><b>${p.n}</b><span class="sub">${p.c}</span><span class="octags"><span class="pill c-yellow">${p.canal}</span><span class="pill c-gray">${n} productos con costo</span></span></div>`; }).join('');
+  return `${head('Contactos', '', conTab === 'clientes' ? 'Toca un cliente para ajustar su margen.' : 'Cómo le cotizas a cada proveedor.')}<section class="pad">${tabs}${body}</section>`;
+}
+
+/* ---------- Hojas (formularios) ---------- */
+function hoja(html) { $('#sheet').innerHTML = `<div class="grab"></div>${html}`; $('#sheetbg').hidden = false; }
+function cerrar() { $('#sheetbg').hidden = true; }
+const nextN = (arr, base) => String(Math.max(base, ...arr.map(Number)) + 1);
+const todasGuias = () => ocs.flatMap(o => o.guias.map(g => g.n));
+const todasFact = () => ocs.flatMap(o => o.facturas.map(f => f.n));
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600); }
+
+const acciones = {
+  ccli: d => { cot.cli = d.id; cot.m = null; cot.precio = null; render(); },
+  cprov: d => { cot.prov = d.id; cot.precio = null; render(); },
+  qm: () => { cot.q = Math.max(1, cot.q - 5); $('#cq').value = cot.q; cot.precio = null; updCot(true); },
+  qp: () => { cot.q += 5; $('#cq').value = cot.q; cot.precio = null; updCot(true); },
+  useult: () => { const r = quote(cot); cot.precio = r.ult.pr; $('#cp').value = cot.precio; updCot(false); },
+  nuevacot: () => { cot = {cli:'bh', p:'guantes-m', q:50, prov:null, m:null, desp:DESPACHO, precio:null}; ir('cotizar'); },
+  cotprod: d => { cot = {cli:'bh', p:d.p, q:10, prov:null, m:null, desp:DESPACHO, precio:null}; ir('cotizar'); },
+  opencot: d => { cot = {cli:d.cli, p:d.p, q:+d.q || 10, prov:null, m:null, desp:DESPACHO, precio:null}; ir('cotizar'); },
+  enviarcot: () => hoja(`<h2>Enviar a ${C(cot.cli).n}</h2><p class="sub" style="margin-bottom:12px">Así llegará el mensaje por WhatsApp o correo.</p><pre class="msgbox" id="msgtxt">${esc(textoCot())}</pre><div class="btns"><button class="btn primary" data-act="copiar">${ic('copy', 20)} Copiar mensaje</button><button class="btn ghost" data-act="enviado">Marcar como enviada</button></div>`),
+  copiar: () => { const t = $('#msgtxt').textContent; try { navigator.clipboard.writeText(t).then(() => toast('Mensaje copiado'), () => toast('Mantén presionado el texto para copiarlo')); } catch (e) { toast('Mantén presionado el texto para copiarlo'); } },
+  enviado: () => { cerrar(); toast(`Cotización enviada a ${C(cot.cli).n}`); },
+  borrador: () => toast('Cotización guardada como borrador'),
+  voz: () => { voz = !voz; if (!voz) { try { speechSynthesis.cancel(); } catch (e) {} } render(); },
+  say: d => { if (!escuchando) preguntar(guion[+d.i]); },
+  mic: () => { if (escuchando) return; escuchando = true; chat.push({who:'listen'}); pintaChat(); const b = $('.mic'); if (b) b.classList.add('on');
+    setTimeout(() => { escuchando = false; const bb = $('.mic'); if (bb) bb.classList.remove('on'); preguntar(guion[gi++ % guion.length]); }, 1600); },
+  filtro: d => { ordFiltro = d.f; if (location.hash === '#ordenes') render(); else ir('ordenes'); },
+  ctab: d => { conTab = d.t; render(); },
+  editcli: d => { const c = C(d.id); hoja(`<h2>${c.full}</h2><div class="field"><div class="rangehead"><label for="em" class="lbl">Margen habitual</label><b id="emv">${c.m}%</b></div><input id="em" type="range" min="20" max="40" value="${c.m}"></div><div class="alert a-blue">${ic('info', 20)}<span>Cotiza en neto + IVA. La opción sin IVA por cliente queda para la versión final.</span></div><div class="btns"><button class="btn primary" data-act="guardacli" data-id="${c.id}">Guardar</button></div>`); },
+  guardacli: d => { C(d.id).m = +$('#em').value; cerrar(); render(); toast('Margen actualizado'); },
+  nuevaoc: () => hoja(`<h2>Nueva O/C</h2>
+    <div class="field"><label for="ncli">Cliente</label><select class="inp" id="ncli">${clientes.map(c => `<option value="${c.id}">${c.full}</option>`).join('')}</select></div>
+    <div class="field"><label for="nnum">Número de O/C</label><input class="inp" id="nnum" inputmode="numeric" placeholder="Ej: 4530"></div>
+    <div class="field"><label for="nprod">Producto</label><select class="inp" id="nprod">${productos.map(p => `<option value="${p.id}">${p.n}</option>`).join('')}</select></div>
+    <div class="two"><div class="field"><label for="nq">Cantidad</label><input class="inp" id="nq" type="number" inputmode="numeric" value="20"></div><div class="field"><label for="npr">Precio neto c/u</label><input class="inp" id="npr" type="number" inputmode="numeric" value="5100"></div></div>
+    <p class="sub" style="margin:-6px 0 12px">En la app real también podrás cargarla con una foto de la O/C.</p>
+    <div class="btns"><button class="btn primary" data-act="guardaoc">Guardar O/C</button></div>`),
+  guardaoc: () => { const n = $('#nnum').value.trim(), cli = $('#ncli').value;
+    if (!n) { toast('Escribe el número de la O/C'); return; }
+    if (ocs.some(o => o.id === n && o.cli === cli)) { toast(`La O/C ${n} ya existe para ese cliente`); return; }
+    ocs.unshift({id:n, cli, d:0, lines:[{p:$('#nprod').value, q:Math.max(1, +$('#nq').value || 1), pr:Math.max(1, +$('#npr').value || 1)}], guias:[], facturas:[], pagos:[]});
+    cerrar(); ir(`oc-${n}`); toast(`O/C ${n} guardada`); },
+  entrega: d => { const o = ocs.find(x => x.id === d.id), c = ocCalc(o);
+    hoja(`<h2>Registrar entrega</h2><p class="sub" style="margin-bottom:12px">O/C ${o.id} · ${C(o.cli).n}</p>
+    <div class="field"><label for="gnum">Número de guía de despacho</label><input class="inp" id="gnum" inputmode="numeric" value="${nextN(todasGuias(), 880)}"></div>
+    ${c.lines.filter(l => l.pend).map(l => `<div class="field"><label for="e-${l.p}">${P(l.p).n} (faltan ${l.pend})</label><input class="inp" id="e-${l.p}" data-p="${l.p}" data-max="${l.pend}" type="number" inputmode="numeric" min="0" max="${l.pend}" value="${l.pend}"></div>`).join('')}
+    <div class="btns"><button class="btn primary" data-act="guardaent" data-id="${o.id}">Guardar entrega</button></div>`); },
+  guardaent: d => { const o = ocs.find(x => x.id === d.id), items = {}, gn = $('#gnum').value.trim();
+    if (!gn) { toast('Escribe el número de guía'); return; }
+    if (todasGuias().includes(gn)) { toast(`La guía ${gn} ya está registrada`); return; }
+    document.querySelectorAll('#sheet input[data-p]').forEach(i => { const q = Math.min(+i.dataset.max, Math.max(0, +i.value || 0)); if (q) items[i.dataset.p] = q; });
+    if (!Object.keys(items).length) { toast('Indica cuánto entregaste'); return; }
+    o.guias.push({n:gn, d:0, items}); cerrar(); render(); const p = ocCalc(o).pendU;
+    toast(`Guía ${gn} registrada · ${p ? `quedan ${p} unidades pendientes` : 'O/C entregada completa'}`); },
+  facturar: d => { const o = ocs.find(x => x.id === d.id), c = ocCalc(o);
+    hoja(`<h2>Facturar guías</h2><p class="sub" style="margin-bottom:12px">O/C ${o.id} · marca las guías que incluye la factura.</p>
+    <div class="field"><label for="fnum">Número de factura</label><input class="inp" id="fnum" inputmode="numeric" value="${nextN(todasFact(), 1200)}"></div>
+    ${c.sinFact.map(g => `<label class="check"><input type="checkbox" value="${g.n}" checked><span><b>Guía ${g.n}</b><span class="sub" style="display:block">${fdate(g.d)} · ${money(c.gNeto(g))} neto</span></span></label>`).join('')}
+    <div class="btns"><button class="btn primary" data-act="guardafac" data-id="${o.id}">Guardar factura</button></div>`); },
+  guardafac: d => { const o = ocs.find(x => x.id === d.id), fn = $('#fnum').value.trim();
+    const gs = [...document.querySelectorAll('#sheet input[type=checkbox]:checked')].map(i => i.value);
+    if (!fn) { toast('Escribe el número de factura'); return; }
+    if (!gs.length) { toast('Marca al menos una guía'); return; }
+    if (todasFact().includes(fn)) { toast(`La factura ${fn} ya existe`); return; }
+    o.facturas.push({n:fn, d:0, guias:gs}); cerrar(); render(); toast(`Factura ${fn} registrada con ${gs.length > 1 ? 'las guías' : 'la guía'} ${gs.join(' y ')}`); },
+  pago: d => { const o = ocs.find(x => x.id === d.id), c = ocCalc(o);
+    hoja(`<h2>Registrar pago</h2><p class="sub" style="margin-bottom:12px">O/C ${o.id} · ¿qué factura pagó ${C(o.cli).n}?</p>
+    ${c.impagas.map((f, i) => `<label class="check"><input type="radio" name="fp" value="${f.n}" ${i ? '' : 'checked'}><span><b>Factura ${f.n} · ${money(c.fTotal(f))}</b><span class="sub" style="display:block">${fdate(f.d)} · ${ago(f.d)}${f.d > 30 ? ' · <span class="redtxt">vencida</span>' : ''}</span></span></label>`).join('')}
+    <div class="btns"><button class="btn primary" data-act="guardapago" data-id="${o.id}">Guardar pago</button></div>`); },
+  guardapago: d => { const o = ocs.find(x => x.id === d.id), f = ($('#sheet input[name=fp]:checked') || {}).value;
+    if (!f) return; o.pagos.push({f, d:0}); cerrar(); render(); toast(`Pago de la factura ${f} registrado`); },
+  close: () => cerrar()
+};
+
+/* ---------- Guía de uso en tarjetas ---------- */
+const bub = (quien, txt) => quien === 'yo' ? `<div class="bub yo"><small>Tú</small>${txt}</div>` : `<div class="bub bp"><small>${quien}</small>${txt}</div>`;
+const tarjetas = [
+  {i:'home', t:'Bienvenida a BeaPro',
+   b:'<p>BeaPro es tu libreta, pero que cotiza sola. Hace tres cosas por ti:</p><ul><li>Calcula a cuánto te conviene vender.</li><li>Recuerda el último precio que le diste a cada cliente.</li><li>Lleva la cuenta de tus O/C, guías y pagos.</li></ul><p>La puedes usar hablando o tocando la pantalla.</p>',
+   v:'', go:null},
+  {i:'mic', t:'Manejando: solo con tu voz',
+   b:'<p>Deja el teléfono en el soporte y no lo toques. BeaPro te contesta en voz alta por los parlantes del auto.</p>',
+   v:bub('yo', '"Oye Siri, BeaPro"') + bub('Siri', '¿Qué necesitas?') + bub('yo', '"Cotiza 50 cajas de guantes nitrilo M para BH"'), go:'asistente'},
+  {i:'chat', t:'Qué le puedes pedir',
+   b:'<p>Habla normal, como si llamaras por teléfono. No necesitas decir las frases exactas.</p>',
+   v:[['Para cotizar','"Cotiza 30 cloro gel para BH"'], ['Para saber un precio','"¿A cuánto le vendí guantes a BH?"'], ['Para saber un costo','"¿Quién me da más barato el papel?"'], ['Para tus pendientes','"¿Qué tengo pendiente con BH?"'], ['Para cobrar','"¿Cuánto me debe la Clínica Andes?"']].map(([a, b]) => `<div class="say"><span>${a}</span><b>${b}</b></div>`).join(''), go:'asistente'},
+  {i:'speaker', t:'Cómo te responde',
+   b:'<p>Primero te dice el precio que te conviene. Después te recuerda cuánto le cobraste la última vez a ese cliente.</p><p>Si algo aparece en <b class="redtxt">rojo</b>, quiere decir: cuidado, ahí ganas menos de lo habitual.</p>',
+   v:bub('BeaPro', 'Precio sugerido: <b>$5.740 neto</b>.<br>A BH le cobraste $5.100 hace 5 días; con ese precio tu margen baja a <span class="redtxt">16%</span>.<br>¿Qué precio uso?'), go:'asistente'},
+  {i:'send', t:'Nada se envía sin tu permiso',
+   b:'<p>Antes de mandar una cotización, BeaPro siempre te pregunta. Si no dices "sí", no se envía nada.</p>',
+   v:bub('BeaPro', 'Listo: $5.500 neto, total $327.250. ¿La envío a BH?') + bub('yo', '"Sí, envíala."') + bub('BeaPro', 'Enviada a BH.'), go:null},
+  {i:'home', t:'Con el auto detenido: la pantalla',
+   b:'<ul><li><b>Inicio:</b> tu resumen del día.</li><li><b>Buscar:</b> precios y costos de cada producto.</li><li><b>Botón redondo del centro:</b> hablar con BeaPro.</li><li><b>O/C:</b> tus órdenes de compra.</li><li><b>Contactos:</b> clientes y proveedores.</li></ul>',
+   v:`<div class="mininav"><span>${ic('home', 20)}Inicio</span><span>${ic('search', 20)}Buscar</span><span class="mid"><em>${ic('mic', 22)}</em></span><span>${ic('doc', 20)}O/C</span><span>${ic('users', 20)}Contactos</span></div>`, go:'inicio'},
+  {i:'calc', t:'Cotizar tocando la pantalla',
+   b:'<p>Si aparece un aviso <b>amarillo</b>, el precio subió respecto de la última vez. Puedes tocar "Usar último precio".</p>',
+   v:'<ol class="steps"><li><i>1</i>Elige el cliente.</li><li><i>2</i>Elige el producto y la cantidad.</li><li><i>3</i>El precio aparece solo.</li><li><i>4</i>Toca "Enviar".</li></ol>', go:'cotizar'},
+  {i:'doc', t:'Te llegó una O/C',
+   b:'<p>Desde ese momento BeaPro lleva la cuenta de cuánto falta por entregar.</p>',
+   v:'<ol class="steps"><li><i>1</i>Toca "Nueva O/C".</li><li><i>2</i>Escribe el número de la O/C.</li><li><i>3</i>Elige producto, cantidad y precio.</li><li><i>4</i>Toca "Guardar O/C".</li></ol>', act:'nuevaoc'},
+  {i:'truck', t:'Entregaste solo una parte',
+   b:'<p>Entra a la O/C, toca "Registrar entrega" y escribe el número de guía y cuánto entregaste. BeaPro calcula solo lo que falta.</p><p>Manejando también puedes decir: <b>"Entregué 30 cajas de la O/C 4512 con la guía 881"</b>.</p>',
+   v:'<b>O/C 4512 · Guantes nitrilo M</b><div class="bar"><i style="width:60%"></i></div><span class="pill c-violet">Entregado 30 de 50 · faltan 20</span>', go:'oc-4512'},
+  {i:'receipt', t:'Facturas y pagos',
+   b:'<p>Cuando factures, toca "Facturar guías" y marca las guías que incluye la factura. Cuando te paguen, toca "Registrar pago".</p><p>Así siempre sabes qué está entregado, qué está facturado y qué te pagaron.</p>',
+   v:`<div class="flow"><span><i class="ico c-blue">${ic('truck', 22)}</i>Guía</span><em>›</em><span><i class="ico c-yellow">${ic('receipt', 22)}</i>Factura</span><em>›</em><span><i class="ico c-violet">${ic('cash', 22)}</i>Pago</span></div>`, go:'oc-4488'},
+  {i:'info', t:'Qué significan los colores',
+   b:'<p>Los colores te avisan de un vistazo, sin leer todo.</p>',
+   v:'<div class="swatch"><i style="background:var(--blue)"></i><span><b>Azul:</b> información, todo en orden.</span></div><div class="swatch"><i style="background:var(--yellow)"></i><span><b>Amarillo:</b> revisa esto.</span></div><div class="swatch"><i style="background:var(--violet)"></i><span><b>Morado:</b> falta entregar.</span></div><div class="swatch"><i style="background:var(--red)"></i><span><b>Rojo:</b> cuidado. Margen bajo, factura vencida o costo antiguo.</span></div>', go:null},
+  {i:'users', t:'Si BeaPro no te entiende',
+   b:'<p>Repítelo más corto: qué producto, cuánto y para quién.</p><p>Por ejemplo: <b>"Cotiza 20 cloro gel para BH"</b>.</p><p>Y si tienes dudas, llama a Mick.</p>',
+   v:'', go:'inicio', fin:true}
+];
+let gIdx = 0;
+function vGuia() {
+  return `<div class="ghead"><button class="back" data-go="inicio" aria-label="Volver">${ic('back')}</button><span class="gcount" id="gcount">Tarjeta ${gIdx + 1} de ${tarjetas.length}</span></div>
+  <div class="cards" id="cards" tabindex="0" aria-label="Tarjetas de la guía">
+  ${tarjetas.map((c, i) => `<article class="gcard" id="card-${i}">
+    <div class="gtop"><span class="ico">${ic(c.i, 30)}</span><div><small>Paso ${i + 1}</small><h2>${c.t}</h2></div></div>
+    <div class="gbody">${c.v ? `<div class="vis">${c.v}</div>` : ''}<div class="cb">${c.b}</div>
+      <div class="gacts"><button class="btn ghost" data-act="leer" data-i="${i}">${ic('speaker', 20)} Escuchar</button>${c.fin ? `<button class="btn primary" data-go="inicio">Empezar</button>` : c.act ? `<button class="btn primary" data-act="${c.act}">Pruébalo</button>` : c.go ? `<button class="btn primary" data-go="${c.go}">Pruébalo</button>` : `<button class="btn primary" data-act="gnext">Siguiente</button>`}</div>
+    </div></article>`).join('')}
+  </div>
+  <div class="gnav"><button class="btn ghost" data-act="gprev">Anterior</button><span class="dots" id="dots">${tarjetas.map((_, i) => `<i class="${i === gIdx ? 'on' : ''}"></i>`).join('')}</span><button class="btn primary" data-act="gnext">Siguiente</button></div>`;
+}
+function guiaIr(i) { const el = $('#cards'); if (!el) return; gIdx = Math.max(0, Math.min(tarjetas.length - 1, i)); el.scrollTo({left:gIdx * el.clientWidth, behavior:'smooth'}); marcaGuia(); view.scrollTop = 0; }
+function marcaGuia() { const c = $('#gcount'); if (c) c.textContent = `Tarjeta ${gIdx + 1} de ${tarjetas.length}`; document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === gIdx)); }
+function montaGuia() {
+  const el = $('#cards'); if (!el) return;
+  el.scrollLeft = gIdx * el.clientWidth;
+  el.addEventListener('scroll', () => { const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== gIdx) { gIdx = i; marcaGuia(); } }, {passive:true});
+  el.addEventListener('keydown', e => { if (e.key === 'ArrowRight') guiaIr(gIdx + 1); if (e.key === 'ArrowLeft') guiaIr(gIdx - 1); });
+}
+acciones.gnext = () => guiaIr(gIdx + 1);
+acciones.gprev = () => guiaIr(gIdx - 1);
+acciones.leer = d => { const c = tarjetas[+d.i]; const tmp = document.createElement('div'); tmp.innerHTML = c.b;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(c.t + '. ' + tmp.textContent); u.lang = 'es-CL'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { toast('Este navegador no puede leer en voz alta'); } };
+
+/* ---------- Navegación ---------- */
+const navItems = [['inicio','home','Inicio'], ['buscar','search','Buscar'], ['asistente','mic','Asistente'], ['ordenes','doc','O/C'], ['contactos','users','Contactos']];
+function ir(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+function ruta() { return (location.hash || '#inicio').slice(1); }
+function render() {
+  const r = ruta();
+  const html = r === 'guia' ? vGuia() : r === 'buscar' ? vBuscar() : r === 'cotizar' ? vCotizar() : r === 'asistente' ? vAsistente() : r === 'ordenes' ? vOrdenes() : r === 'contactos' ? vContactos()
+    : r.startsWith('producto-') ? vProducto(r.slice(9)) : r.startsWith('oc-') ? vOC(r.slice(3)) : vInicio();
+  view.innerHTML = html;
+  const base = r === 'guia' ? 'inicio' : r.startsWith('producto-') || r === 'cotizar' ? 'buscar' : r.startsWith('oc-') ? 'ordenes' : r;
+  $('#nav').innerHTML = navItems.map(([k, i, t]) => k === 'asistente'
+    ? `<button class="micnav ${base === k ? 'on' : ''}" data-go="${k}" aria-label="Asistente de voz"><span>${ic(i, 28)}</span></button>`
+    : `<button class="${base === k ? 'on' : ''}" data-go="${k}">${ic(i)}${t}</button>`).join('');
+  if (r === 'asistente') view.scrollTop = view.scrollHeight;
+  if (r === 'guia') montaGuia();
+}
+let ultRuta = null;
+window.addEventListener('hashchange', () => { const r = ruta(); if (r !== ultRuta) { ultRuta = r; render(); if (r !== 'asistente') view.scrollTop = 0; } });
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'sheetbg') { cerrar(); return; }
+  const g = e.target.closest('[data-go]');
+  if (g) { ir(g.dataset.go); return; }
+  const a = e.target.closest('[data-act]');
+  if (a && !a.disabled && acciones[a.dataset.act]) { e.preventDefault(); acciones[a.dataset.act](a.dataset); }
+});
+document.addEventListener('input', e => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'bq') { busq = v; $('#blist').innerHTML = listaProd(); }
+  else if (id === 'cq') { cot.q = Math.max(1, +v || 1); cot.precio = null; updCot(true); }
+  else if (id === 'cm') { cot.m = +v; cot.precio = null; updCot(true); }
+  else if (id === 'cd') { cot.desp = Math.max(0, +v || 0); cot.precio = null; updCot(true); }
+  else if (id === 'cp') { cot.precio = +v > 0 ? +v : null; updCot(false); }
+  else if (id === 'em') { $('#emv').textContent = v + '%'; }
+});
+document.addEventListener('change', e => { if (e.target.id === 'cpr') { cot.p = e.target.value; cot.prov = null; cot.precio = null; render(); } });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'chatform') { const i = $('#chatin'), t = i.value.trim(); if (t) { i.value = ''; preguntar(t); } } });
+
+ultRuta = ruta();
+render();
+}
+</script>
+</body>
+</html>
